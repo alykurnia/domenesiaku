@@ -1,0 +1,4 @@
+'use client';
+import { useSearchParams } from 'next/navigation'; import { Suspense } from 'react';
+function Consent(){const q=useSearchParams(); const authorize=async()=>{const r=await fetch('/api/oauth/authorize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(q.entries()))}); const j=await r.json(); if(j.redirect) location.href=j.redirect;}; return <main className="min-h-screen grid place-items-center"><section className="p-8 border rounded-xl"><h1 className="text-xl font-bold">Finance Reporting</h1><p className="my-4">Izinkan akses Finance Reporting?</p><button onClick={authorize} className="px-4 py-2 rounded bg-primary text-white">Authorize</button></section></main>}
+export default function Page(){return <Suspense fallback={<div>Memuat...</div>}><Consent/></Suspense>}

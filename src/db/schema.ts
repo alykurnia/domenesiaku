@@ -80,3 +80,18 @@ export const financialReportsRelations = relations(
     }),
   }),
 );
+
+export const mcpOAuthTokens = pgTable("mcp_oauth_tokens", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  code: text("code").unique(),
+  accessToken: text("access_token").unique(),
+  refreshToken: text("refresh_token").unique(),
+  codeChallenge: text("code_challenge"),
+  codeChallengeMethod: text("code_challenge_method"),
+  clientId: text("client_id").default("mcp-default-client"),
+  redirectUri: text("redirect_uri"),
+  expiresAt: timestamp("expires_at", { mode: "date" }),
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull().$onUpdate(() => new Date()),
+});

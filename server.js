@@ -1,0 +1,1 @@
+import next from "next"; import http from "node:http"; const app=next({dev:false}); const handle=app.getRequestHandler(); await app.prepare(); http.createServer((req,res)=>handle(req,res)).listen(process.env.PORT||3000);

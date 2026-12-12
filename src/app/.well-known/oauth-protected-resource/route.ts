@@ -1,0 +1,1 @@
+import { baseUrl } from "@/lib/mcp-auth"; export const runtime="nodejs"; export function GET(req:Request){const b=baseUrl(req);return Response.json({resource:b,authorization_servers:[b],resource_name:"Finance Reporting MCP"},{headers:{"Access-Control-Allow-Origin":"*"}})} export function OPTIONS(){return new Response(null,{headers:{"Access-Control-Allow-Origin":"*"}})}

@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { createId } from "@paralleldrive/cuid2";
 import { eq } from "drizzle-orm";
-import { db, users } from "./index";
+import { db, users, financialReports } from "./index";
 
 async function main() {
   console.log("🌱 Seeding finance-app...");
@@ -13,7 +13,9 @@ async function main() {
     where: eq(users.email, email),
   });
 
+  let adminId: string;
   if (existing) {
+    adminId = existing.id;
     await db
       .update(users)
       .set({
@@ -24,8 +26,9 @@ async function main() {
       .where(eq(users.id, existing.id));
     console.log(`  ✓ Admin diperbarui: ${email}`);
   } else {
+    adminId = createId();
     await db.insert(users).values({
-      id: createId(),
+      id: adminId,
       email,
       name: "Admin Koding Keliling",
       password: hashedPassword,
@@ -33,6 +36,12 @@ async function main() {
     });
     console.log(`  ✓ Admin dibuat: ${email}`);
   }
+
+  const sample = await db.query.financialReports.findFirst({ where: eq(financialReports.userId, adminId) });
+  if (!sample) await db.insert(financialReports).values([
+    { id: createId(), title: "Pendapatan layanan", type: "INCOME", amount: 15000000, date: new Date(), status: "APPROVED", category: "LAIN_LAIN", userId: adminId },
+    { id: createId(), title: "Biaya operasional", type: "EXPENSE", amount: 4500000, date: new Date(), status: "APPROVED", category: "OPERASIONAL", userId: adminId },
+  ]);
 
   console.log(
     "  ✓ Kategori: GAJI_TUNJANGAN, OPERASIONAL, MARKETING, INFRASTRUKTUR, PAJAK, INVESTASI, LAIN_LAIN",
